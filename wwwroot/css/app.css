@@ -1,0 +1,377 @@
+:root {
+    --bg: #f5efe2;
+    --surface: rgba(255, 252, 246, 0.88);
+    --surface-strong: #fffaf1;
+    --ink: #223127;
+    --muted: #5c6a5e;
+    --line: rgba(34, 49, 39, 0.12);
+    --accent: #2f7a4f;
+    --accent-soft: #dff1e4;
+    --danger: #b54834;
+    --shadow: 0 22px 55px rgba(69, 58, 31, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.9), transparent 30%),
+        linear-gradient(135deg, #efe3c8 0%, #f6f0e4 45%, #e8f4ea 100%);
+    min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+.shell {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.topbar h1,
+.panel-header h2,
+.empty-state h3,
+.reminder-card h3 {
+    margin: 0;
+}
+
+.eyebrow,
+.section-kicker,
+.patient {
+    margin: 0 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.topbar-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.topbar-meta span,
+.badge,
+.nav-chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+}
+
+.nav-chip {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+    gap: 22px;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    padding: 24px;
+}
+
+.history-panel {
+    min-height: 70vh;
+}
+
+.panel-form {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 18px;
+}
+
+.reminder-form {
+    display: grid;
+    gap: 16px;
+}
+
+.reminder-form label,
+.reminder-form > div {
+    display: grid;
+    gap: 8px;
+}
+
+.field-label,
+.reminder-form span {
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    padding: 12px 14px;
+    color: var(--ink);
+}
+
+textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.days-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.checkbox-pill,
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    border-radius: 999px;
+    padding: 10px 12px;
+}
+
+.toggle-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.primary-button,
+.ghost-button,
+.danger-button {
+    border: 0;
+    border-radius: 999px;
+    padding: 11px 16px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.primary-button:hover,
+.ghost-button:hover,
+.danger-button:hover {
+    transform: translateY(-1px);
+}
+
+.primary-button {
+    background: var(--accent);
+    color: white;
+}
+
+.ghost-button {
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+
+.danger-button {
+    background: rgba(181, 72, 52, 0.12);
+    color: var(--danger);
+}
+
+.status-banner,
+.error-banner,
+.empty-state,
+.auth-card {
+    border-radius: 20px;
+    padding: 14px 16px;
+}
+
+.status-banner {
+    background: var(--accent-soft);
+    color: #224b31;
+    margin-bottom: 14px;
+}
+
+.error-banner {
+    background: rgba(181, 72, 52, 0.14);
+    color: #7d2418;
+}
+
+.empty-state {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px dashed var(--line);
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.history-toolbar {
+    margin-bottom: 16px;
+}
+
+.history-toolbar label {
+    display: grid;
+    gap: 8px;
+    max-width: 320px;
+}
+
+.history-list {
+    display: grid;
+    gap: 14px;
+}
+
+.history-item {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 22px;
+    padding: 18px;
+}
+
+.history-time {
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.history-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+}
+
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.auth-card {
+    width: min(460px, 100%);
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: var(--shadow);
+}
+
+.auth-card h1,
+.auth-copy {
+    margin-top: 0;
+}
+
+.auth-form {
+    display: grid;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.auth-form label {
+    display: grid;
+    gap: 8px;
+}
+
+.reminder-card {
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 22px;
+    padding: 18px;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: start;
+}
+
+.dose,
+.instructions,
+.meta {
+    margin: 10px 0 0;
+}
+
+.dose {
+    font-weight: 600;
+}
+
+.instructions,
+.meta {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.badge-live {
+    background: rgba(47, 122, 79, 0.14);
+    color: var(--accent);
+}
+
+.badge-muted {
+    background: rgba(92, 106, 94, 0.14);
+    color: var(--muted);
+}
+
+@media (max-width: 960px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-form {
+        position: static;
+    }
+}
+
+@media (max-width: 620px) {
+    .shell {
+        padding: 20px 14px 30px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: start;
+    }
+
+    .days-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .history-item {
+        grid-template-columns: 1fr;
+    }
+}

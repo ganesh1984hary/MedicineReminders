@@ -1,0 +1,390 @@
+@page "/"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@layout MainLayout
+@inject IReminderRepository Repository
+@inject HistoryWriter HistoryWriter
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Caregiver Dashboard</PageTitle>
+
+<div class="grid">
+    <section class="panel panel-form">
+        <div class="panel-header">
+            <div>
+                <p class="section-kicker">Reminder Editor</p>
+                <h2>@(IsEditing ? "Update Reminder" : "Add Reminder")</h2>
+            </div>
+            @if (IsEditing)
+            {
+                <button class="ghost-button" @onclick="ResetForm">New Reminder</button>
+            }
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(StatusMessage))
+        {
+            <div class="status-banner">@StatusMessage</div>
+        }
+
+        <EditForm Model="@Form" OnValidSubmit="@SaveReminderAsync" class="reminder-form">
+            <DataAnnotationsValidator />
+
+            <label>
+                <span>Patient Name</span>
+                <InputText @bind-Value="Form.PatientName" />
+            </label>
+
+            <label>
+                <span>Medicine Name</span>
+                <InputText @bind-Value="Form.Name" />
+            </label>
+
+            <label>
+                <span>Dosage</span>
+                <InputText @bind-Value="Form.Dosage" />
+            </label>
+
+            <label>
+                <span>Times of Day</span>
+                <InputText @bind-Value="Form.TimesOfDayText" placeholder="08:00, 13:30, 20:00" />
+            </label>
+
+            <div>
+                <span class="field-label">Repeat On</span>
+                <div class="days-grid">
+                    @foreach (var day in DayOptions)
+                    {
+                        <label class="checkbox-pill">
+                            <input type="checkbox" checked="@Form.Days.Contains(day)" @onchange="args => ToggleDay(day, args)" />
+                            <span>@day.ToString()[..3]</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <label>
+                <span>WhatsApp Number</span>
+                <InputText @bind-Value="Form.WhatsAppNumber" placeholder="whatsapp:+919999999999" />
+            </label>
+
+            <label>
+                <span>Instructions</span>
+                <InputTextArea @bind-Value="Form.Instructions" />
+            </label>
+
+            <div class="toggle-row">
+                <label class="toggle">
+                    <InputCheckbox @bind-Value="Form.VoiceEnabled" />
+                    <span>Voice reminder</span>
+                </label>
+                <label class="toggle">
+                    <InputCheckbox @bind-Value="Form.WhatsAppEnabled" />
+                    <span>WhatsApp reminder</span>
+                </label>
+                <label class="toggle">
+                    <InputCheckbox @bind-Value="Form.IsActive" />
+                    <span>Active</span>
+                </label>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(FormError))
+            {
+                <div class="error-banner">@FormError</div>
+            }
+
+            <div class="button-row">
+                <button class="primary-button" type="submit">@(IsEditing ? "Save Changes" : "Create Reminder")</button>
+                <button class="ghost-button" type="button" @onclick="ResetForm">Clear</button>
+            </div>
+        </EditForm>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="section-kicker">Live Schedule</p>
+                <h2>Current Reminders</h2>
+            </div>
+            <button class="ghost-button" @onclick="LoadRemindersAsync">Refresh</button>
+        </div>
+
+        @if (Reminders.Count == 0)
+        {
+            <div class="empty-state">
+                <h3>No reminders yet</h3>
+                <p>Add the first medicine plan for your patient.</p>
+            </div>
+        }
+        else
+        {
+            <div class="cards">
+                @foreach (var reminder in Reminders)
+                {
+                    <article class="reminder-card">
+                        <div class="card-top">
+                            <div>
+                                <p class="patient">@reminder.PatientName</p>
+                                <h3>@reminder.Name</h3>
+                            </div>
+                            <span class="badge @(reminder.IsActive ? "badge-live" : "badge-muted")">
+                                @(reminder.IsActive ? "Active" : "Paused")
+                            </span>
+                        </div>
+
+                        <p class="dose">@reminder.Dosage</p>
+                        <p class="meta">Times: @string.Join(", ", reminder.TimesOfDay)</p>
+                        <p class="meta">Days: @string.Join(", ", reminder.DaysOfWeek)</p>
+                        <p class="meta">Voice: @(reminder.VoiceEnabled ? "On" : "Off") | WhatsApp: @(reminder.WhatsAppEnabled ? "On" : "Off")</p>
+                        @if (!string.IsNullOrWhiteSpace(reminder.Instructions))
+                        {
+                            <p class="instructions">@reminder.Instructions</p>
+                        }
+                        <p class="meta">Last notified: @FormatMoment(reminder.LastNotifiedAtUtc)</p>
+                        <p class="meta">Last acknowledged: @FormatMoment(reminder.LastAcknowledgedAtUtc)</p>
+
+                        <div class="button-row">
+                            <button class="ghost-button" @onclick="() => EditReminder(reminder)">Edit</button>
+                            <button class="ghost-button" @onclick="() => AcknowledgeAsync(reminder.Id)">Acknowledge</button>
+                            <button class="danger-button" @onclick="() => DeleteAsync(reminder.Id)">Delete</button>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private static readonly DayOfWeek[] DayOptions =
+    [
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday,
+        DayOfWeek.Saturday,
+        DayOfWeek.Sunday
+    ];
+
+    private readonly ReminderFormModel Form = new();
+    private List<MedicineReminder> Reminders { get; set; } = [];
+    private string? FormError { get; set; }
+    private string? StatusMessage { get; set; }
+    private bool IsEditing => Form.Id != Guid.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRemindersAsync();
+    }
+
+    private async Task LoadRemindersAsync()
+    {
+        var reminders = await Repository.GetAllAsync(CancellationToken.None);
+        Reminders = reminders
+            .OrderBy(r => r.PatientName)
+            .ThenBy(r => r.PrimaryTimeOfDay)
+            .ToList();
+    }
+
+    private async Task SaveReminderAsync()
+    {
+        FormError = null;
+        var wasEditing = IsEditing;
+
+        var reminder = Form.ToReminder();
+        var validationError = reminder.Validate();
+        if (validationError is not null)
+        {
+            FormError = validationError;
+            return;
+        }
+
+        if (reminder.Id == Guid.Empty)
+        {
+            reminder = reminder with
+            {
+                Id = Guid.NewGuid(),
+                CreatedAtUtc = DateTimeOffset.UtcNow
+            };
+        }
+        else
+        {
+            var existing = await Repository.GetByIdAsync(reminder.Id, CancellationToken.None);
+            reminder = reminder with
+            {
+                CreatedAtUtc = existing?.CreatedAtUtc ?? DateTimeOffset.UtcNow,
+                LastNotifiedAtUtc = existing?.LastNotifiedAtUtc,
+                LastAcknowledgedAtUtc = existing?.LastAcknowledgedAtUtc
+            };
+        }
+
+        await Repository.UpsertAsync(reminder, CancellationToken.None);
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        await HistoryWriter.RecordAsync(
+            wasEditing ? "Updated" : "Created",
+            reminder,
+            wasEditing
+                ? $"Reminder schedule updated to {string.Join(", ", reminder.TimesOfDay)}."
+                : $"Reminder created for {reminder.PrimaryTimeOfDay}.",
+            HistoryWriter.GetActor(authState.User),
+            CancellationToken.None);
+
+        StatusMessage = wasEditing ? "Reminder updated." : "Reminder created.";
+        ResetForm();
+        await LoadRemindersAsync();
+    }
+
+    private void EditReminder(MedicineReminder reminder)
+    {
+        Form.Load(reminder);
+        FormError = null;
+        StatusMessage = $"Editing {reminder.PatientName}'s reminder.";
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        var reminder = await Repository.GetByIdAsync(id, CancellationToken.None);
+        await Repository.DeleteAsync(id, CancellationToken.None);
+        if (Form.Id == id)
+        {
+            ResetForm();
+        }
+
+        if (reminder is not null)
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            await HistoryWriter.RecordAsync("Deleted", reminder, "Reminder removed from schedule.", HistoryWriter.GetActor(authState.User), CancellationToken.None);
+        }
+
+        StatusMessage = "Reminder deleted.";
+        await LoadRemindersAsync();
+    }
+
+    private async Task AcknowledgeAsync(Guid id)
+    {
+        var reminder = await Repository.GetByIdAsync(id, CancellationToken.None);
+        if (reminder is null)
+        {
+            return;
+        }
+
+        await Repository.UpsertAsync(reminder with
+        {
+            LastAcknowledgedAtUtc = DateTimeOffset.UtcNow
+        }, CancellationToken.None);
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        await HistoryWriter.RecordAsync("Acknowledged", reminder, "Dose acknowledged by caregiver.", HistoryWriter.GetActor(authState.User), CancellationToken.None);
+        StatusMessage = "Dose acknowledged.";
+        await LoadRemindersAsync();
+    }
+
+    private void ResetForm()
+    {
+        Form.Reset();
+        FormError = null;
+    }
+
+    private void ToggleDay(DayOfWeek day, ChangeEventArgs args)
+    {
+        var isChecked = args.Value switch
+        {
+            bool value => value,
+            string value when bool.TryParse(value, out var parsed) => parsed,
+            _ => false
+        };
+
+        if (isChecked && !Form.Days.Contains(day))
+        {
+            Form.Days.Add(day);
+        }
+        else if (!isChecked)
+        {
+            Form.Days.Remove(day);
+        }
+    }
+
+    private static string FormatMoment(DateTimeOffset? value)
+    {
+        return value?.ToLocalTime().ToString("dd MMM yyyy hh:mm tt") ?? "Never";
+    }
+
+    private sealed class ReminderFormModel
+    {
+        public Guid Id { get; set; }
+        public string PatientName { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Dosage { get; set; } = string.Empty;
+        public string TimesOfDayText { get; set; } = "08:00";
+        public List<DayOfWeek> Days { get; } =
+        [
+            DayOfWeek.Monday,
+            DayOfWeek.Tuesday,
+            DayOfWeek.Wednesday,
+            DayOfWeek.Thursday,
+            DayOfWeek.Friday,
+            DayOfWeek.Saturday,
+            DayOfWeek.Sunday
+        ];
+        public string WhatsAppNumber { get; set; } = string.Empty;
+        public bool VoiceEnabled { get; set; } = true;
+        public bool WhatsAppEnabled { get; set; }
+        public string Instructions { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = true;
+
+        public MedicineReminder ToReminder()
+        {
+            var times = TimesOfDayText
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            return new MedicineReminder
+            {
+                Id = Id,
+                PatientName = PatientName.Trim(),
+                Name = Name.Trim(),
+                Dosage = Dosage.Trim(),
+                TimesOfDay = times,
+                DaysOfWeek = Days.ToList(),
+                WhatsAppNumber = WhatsAppNumber.Trim(),
+                VoiceEnabled = VoiceEnabled,
+                WhatsAppEnabled = WhatsAppEnabled,
+                Instructions = Instructions.Trim(),
+                IsActive = IsActive
+            };
+        }
+
+        public void Load(MedicineReminder reminder)
+        {
+            Id = reminder.Id;
+            PatientName = reminder.PatientName;
+            Name = reminder.Name;
+            Dosage = reminder.Dosage;
+            TimesOfDayText = string.Join(", ", reminder.TimesOfDay);
+            Days.Clear();
+            Days.AddRange(reminder.DaysOfWeek);
+            WhatsAppNumber = reminder.WhatsAppNumber;
+            VoiceEnabled = reminder.VoiceEnabled;
+            WhatsAppEnabled = reminder.WhatsAppEnabled;
+            Instructions = reminder.Instructions;
+            IsActive = reminder.IsActive;
+        }
+
+        public void Reset()
+        {
+            Id = Guid.Empty;
+            PatientName = string.Empty;
+            Name = string.Empty;
+            Dosage = string.Empty;
+            TimesOfDayText = "08:00";
+            Days.Clear();
+            Days.AddRange(DayOptions);
+            WhatsAppNumber = string.Empty;
+            VoiceEnabled = true;
+            WhatsAppEnabled = false;
+            Instructions = string.Empty;
+            IsActive = true;
+        }
+    }
+}

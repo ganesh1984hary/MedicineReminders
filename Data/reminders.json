@@ -1,0 +1,29 @@
+[
+  {
+    "id": "d9fe2ed8-9d2f-4853-9246-3b5ca94dfd6a",
+    "patientName": "Lakshmi",
+    "name": "Blood Pressure Tablet",
+    "dosage": "1 tablet after breakfast",
+    "timesOfDay": [
+      "20:25"
+    ],
+    "daysOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "whatsAppNumber": "whatsapp:\u002B919004979901",
+    "voiceEnabled": true,
+    "whatsAppEnabled": true,
+    "instructions": "Drink a glass of water after taking the tablet.",
+    "isActive": true,
+    "createdAtUtc": "2026-03-30T05:30:00+00:00",
+    "lastNotifiedAtUtc": "2026-03-30T14:55:12.8565359+00:00",
+    "lastAcknowledgedAtUtc": null,
+    "primaryTimeOfDay": "20:25"
+  }
+]

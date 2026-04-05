@@ -1,0 +1,38 @@
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<div class="shell">
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Caregiver Dashboard</p>
+            <h1>Medicine Reminders</h1>
+        </div>
+        <div class="topbar-meta">
+            <a class="nav-chip" href="/">Dashboard</a>
+            <a class="nav-chip" href="/history">History</a>
+            <span>Voice + WhatsApp</span>
+            @if (!string.IsNullOrWhiteSpace(UserName))
+            {
+                <span>@UserName</span>
+                <form method="post" action="/account/logout">
+                    <button class="ghost-button" type="submit">Logout</button>
+                </form>
+            }
+        </div>
+    </header>
+
+    <main class="content">
+        @Body
+    </main>
+</div>
+
+@code {
+    private string? UserName { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        UserName = authState.User.Identity?.Name;
+    }
+}

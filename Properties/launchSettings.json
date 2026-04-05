@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "MedicineReminders": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:56603;http://localhost:56604"
+    }
+  }
+}

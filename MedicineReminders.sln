@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37111.16 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MedicineReminders", "MedicineReminders.csproj", "{BAEC64C6-F5FB-BC5C-2E34-4C5A8D5312FF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BAEC64C6-F5FB-BC5C-2E34-4C5A8D5312FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BAEC64C6-F5FB-BC5C-2E34-4C5A8D5312FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BAEC64C6-F5FB-BC5C-2E34-4C5A8D5312FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BAEC64C6-F5FB-BC5C-2E34-4C5A8D5312FF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B451B6D0-224A-4C92-989A-30C4D4CA6F5E}
+	EndGlobalSection
+EndGlobal

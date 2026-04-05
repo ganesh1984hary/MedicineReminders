@@ -1,0 +1,52 @@
+[
+  {
+    "id": "7fbe1cc7-c41a-43ed-ae53-26ace4f7cb3c",
+    "reminderId": "da97fb03-ee04-4467-a7bb-b2be79f8af72",
+    "patientName": "Shiva",
+    "medicineName": "Blood Sugar Tablet",
+    "action": "Deleted",
+    "details": "Reminder removed from schedule.",
+    "occurredAtUtc": "2026-03-30T16:53:50.0356844+00:00",
+    "performedBy": "Primary Caregiver"
+  },
+  {
+    "id": "bdef843e-8d0c-4a53-b8f7-a8dccaa781ab",
+    "reminderId": "da97fb03-ee04-4467-a7bb-b2be79f8af72",
+    "patientName": "Shiva",
+    "medicineName": "Blood Sugar Tablet",
+    "action": "Acknowledged",
+    "details": "Dose acknowledged by caregiver.",
+    "occurredAtUtc": "2026-03-30T16:45:40.1967634+00:00",
+    "performedBy": "Primary Caregiver"
+  },
+  {
+    "id": "625f01c8-9ebf-449a-919c-86d0807964dd",
+    "reminderId": "da97fb03-ee04-4467-a7bb-b2be79f8af72",
+    "patientName": "Shiva",
+    "medicineName": "Blood Sugar Tablet",
+    "action": "Created",
+    "details": "Reminder created for 14:00.",
+    "occurredAtUtc": "2026-03-30T16:44:55.5252175+00:00",
+    "performedBy": "Primary Caregiver"
+  },
+  {
+    "id": "42fd370e-a694-4feb-9037-a9d1c562c5d9",
+    "reminderId": "d9fe2ed8-9d2f-4853-9246-3b5ca94dfd6a",
+    "patientName": "Lakshmi",
+    "medicineName": "Blood Pressure Tablet",
+    "action": "Notified",
+    "details": "Reminder sent for 08:25 PM.",
+    "occurredAtUtc": "2026-03-30T14:55:29.7816441+00:00",
+    "performedBy": "System"
+  },
+  {
+    "id": "f9e4e5f2-33ac-4189-898a-e07de758c657",
+    "reminderId": "d9fe2ed8-9d2f-4853-9246-3b5ca94dfd6a",
+    "patientName": "Lakshmi",
+    "medicineName": "Blood Pressure Tablet",
+    "action": "Updated",
+    "details": "Reminder schedule updated to 20:25.",
+    "occurredAtUtc": "2026-03-30T14:52:28.3169671+00:00",
+    "performedBy": "Primary Caregiver"
+  }
+]

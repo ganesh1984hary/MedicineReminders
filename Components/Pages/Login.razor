@@ -1,0 +1,39 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@layout LoginLayout
+
+<PageTitle>Caregiver Login</PageTitle>
+
+<div class="auth-shell">
+    <section class="auth-card">
+        <p class="section-kicker">Secure Access</p>
+        <h1>Caregiver Login</h1>
+        <p class="auth-copy">Sign in to manage reminders, review acknowledgements, and view patient history.</p>
+
+        @if (HasError)
+        {
+            <div class="error-banner">Login failed. Please check the caregiver username and password.</div>
+        }
+
+        <form class="auth-form" method="post" action="/account/login">
+            <label>
+                <span>Username</span>
+                <input type="text" name="Username" autocomplete="username" />
+            </label>
+
+            <label>
+                <span>Password</span>
+                <input type="password" name="Password" autocomplete="current-password" />
+            </label>
+
+            <button class="primary-button" type="submit">Sign In</button>
+        </form>
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+
+    private bool HasError => !string.IsNullOrWhiteSpace(Error);
+}

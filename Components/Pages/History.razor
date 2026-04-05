@@ -1,0 +1,76 @@
+@page "/history"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@layout MainLayout
+@inject IHistoryRepository HistoryRepository
+
+<PageTitle>Patient History</PageTitle>
+
+<section class="panel history-panel">
+    <div class="panel-header">
+        <div>
+            <p class="section-kicker">Patient Timeline</p>
+            <h2>Reminder Activity History</h2>
+        </div>
+        <button class="ghost-button" @onclick="LoadHistoryAsync">Refresh</button>
+    </div>
+
+    <div class="history-toolbar">
+        <label>
+            <span>Filter by patient</span>
+            <InputText @bind-Value="PatientFilter" placeholder="Type a patient name" />
+        </label>
+    </div>
+
+    @if (FilteredEntries.Count == 0)
+    {
+        <div class="empty-state">
+            <h3>No history yet</h3>
+            <p>Reminder activity will appear here after caregivers or the scheduler perform actions.</p>
+        </div>
+    }
+    else
+    {
+        <div class="history-list">
+            @foreach (var entry in FilteredEntries)
+            {
+                <article class="history-item">
+                    <div class="history-time">@entry.OccurredAtUtc.ToLocalTime().ToString("dd MMM yyyy hh:mm tt")</div>
+                    <div class="history-content">
+                        <div class="history-top">
+                            <strong>@entry.PatientName</strong>
+                            <span class="badge">@entry.Action</span>
+                        </div>
+                        <p class="meta">@entry.MedicineName</p>
+                        <p>@entry.Details</p>
+                        <p class="meta">By: @entry.PerformedBy</p>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private List<ReminderHistoryEntry> Entries { get; set; } = [];
+    private string PatientFilter { get; set; } = string.Empty;
+
+    private IReadOnlyList<ReminderHistoryEntry> FilteredEntries =>
+        Entries
+            .Where(entry => string.IsNullOrWhiteSpace(PatientFilter) ||
+                            entry.PatientName.Contains(PatientFilter, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadHistoryAsync();
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        var history = await HistoryRepository.GetAllAsync(CancellationToken.None);
+        Entries = history
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ToList();
+    }
+}
